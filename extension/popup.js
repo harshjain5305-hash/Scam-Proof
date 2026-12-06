@@ -1,4 +1,4 @@
-const DEFAULT_API_BASE_URL = 'http://localhost:5173';
+const DEFAULT_API_BASE_URL = 'https://scam-proof.vercel.app';
 const MIN_LENGTH = 20;
 const MAX_LENGTH = 8000;
 

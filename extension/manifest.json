@@ -4,7 +4,11 @@
   "version": "1.0.0",
   "description": "Investigate suspicious messages, chat transcripts, or URLs with evidence-grounded quotes via your ScamProof API.",
   "permissions": ["contextMenus", "activeTab", "storage"],
-  "host_permissions": ["http://localhost/*", "http://127.0.0.1/*", "https://*.vercel.app/*"],
+  "host_permissions": [
+    "https://scam-proof.vercel.app/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },

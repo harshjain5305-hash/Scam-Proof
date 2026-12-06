@@ -137,6 +137,54 @@ describe('API Misuse & CSRF Protection', () => {
     expect(state.statusCode).toBe(200);
   });
 
+  it('allows https://scam-proof.vercel.app and its preview subdomains while rejecting other vercel.app origins', async () => {
+    const handler = createAnalyzeHandler({
+      log: () => {},
+      analyzeOptions: okAnalyzeOptions,
+      inspectUrlsFn: async () => [],
+    });
+
+    const prod = createMockRes();
+    await handler(
+      createMockReq({
+        method: 'OPTIONS',
+        headers: { origin: 'https://scam-proof.vercel.app' },
+      }),
+      prod.res,
+    );
+    expect(prod.state.statusCode).toBe(204);
+    expect(prod.state.headers['access-control-allow-origin']).toBe(
+      'https://scam-proof.vercel.app',
+    );
+
+    const preview = createMockRes();
+    await handler(
+      createMockReq({
+        method: 'OPTIONS',
+        headers: { origin: 'https://scam-proof-git-main.vercel.app' },
+      }),
+      preview.res,
+    );
+    expect(preview.state.statusCode).toBe(204);
+    expect(preview.state.headers['access-control-allow-origin']).toBe(
+      'https://scam-proof-git-main.vercel.app',
+    );
+
+    const otherApp = createMockRes();
+    await handler(
+      createMockReq({
+        headers: {
+          'content-type': 'application/json',
+          host: 'scam-proof.vercel.app',
+          origin: 'https://unrelated-app.vercel.app',
+        },
+      }),
+      otherApp.res,
+    );
+    expect(otherApp.state.statusCode).toBe(403);
+    expect(otherApp.state.body).toMatchObject({ error: 'forbidden_origin' });
+  });
+
   it('rejects non-JSON Content-Type with 415 unsupported_media_type', async () => {
     const handler = createAnalyzeHandler({ log: () => {}, analyzeOptions: okAnalyzeOptions });
     const { res, state } = createMockRes();

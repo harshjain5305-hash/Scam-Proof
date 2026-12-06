@@ -87,9 +87,16 @@ export function ExtensionDownloadSection() {
               folder.
             </li>
             <li>
-              Pin <strong>ScamProof</strong> from the puzzle-piece icon in Chrome&apos;s toolbar.
-              If you are using a hosted URL instead of local dev, click <strong>API URL</strong>{' '}
-              inside the popup and paste your site address.
+              Pin <strong>ScamProof</strong> from the puzzle-piece icon in Chrome&apos;s toolbar. It
+              connects to{' '}
+              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] border border-slate-200">
+                https://scam-proof.vercel.app
+              </code>{' '}
+              automatically (for local dev, click <strong>API URL</strong> in the popup and enter{' '}
+              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] border border-slate-200">
+                http://localhost:5173
+              </code>
+              ).
             </li>
           </ol>
         </div>

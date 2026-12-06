@@ -53,9 +53,14 @@ export interface HandlerDependencies {
   log?: (entry: Record<string, unknown>) => void;
 }
 
+export const PRODUCTION_ORIGIN = 'https://scam-proof.vercel.app';
+
 function isAllowedOrigin(origin: string, hostHeader?: string): boolean {
-  if (origin.startsWith('chrome-extension://')) return true;
-  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
+  const normalized = origin.trim().toLowerCase();
+  if (normalized === PRODUCTION_ORIGIN) return true;
+  if (/^https:\/\/scam-proof(-[a-z0-9-]+)?\.vercel\.app$/i.test(normalized)) return true;
+  if (normalized.startsWith('chrome-extension://')) return true;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalized)) return true;
 
   if (hostHeader) {
     const normalizedHost = hostHeader.trim().toLowerCase();
