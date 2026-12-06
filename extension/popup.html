@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ScamProof Extension</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <div class="logo">SP</div>
+        <div>
+          <div class="title">ScamProof</div>
+          <div class="subtitle">AI Scam Intelligence</div>
+        </div>
+      </div>
+      <button id="toggleSettingsBtn" type="button" class="btn-ghost" title="API Settings">
+        API URL
+      </button>
+    </header>
+
+    <section id="settingsPanel" class="settings hidden">
+      <label for="apiUrlInput" class="label">ScamProof API Base URL</label>
+      <div class="settings-row">
+        <input
+          id="apiUrlInput"
+          type="url"
+          placeholder="http://localhost:5173"
+          class="input"
+        />
+        <button id="saveApiUrlBtn" type="button" class="btn-secondary">Save</button>
+      </div>
+      <p id="settingsStatus" class="hint"></p>
+    </section>
+
+    <main class="main">
+      <div class="mode-row">
+        <button id="modeContentBtn" type="button" class="mode-btn active" data-mode="content">
+          Content
+        </button>
+        <button id="modeConvoBtn" type="button" class="mode-btn" data-mode="conversation">
+          Conversation
+        </button>
+        <button id="grabUrlBtn" type="button" class="btn-ghost small">
+          Use Tab URL
+        </button>
+      </div>
+
+      <textarea
+        id="contentInput"
+        rows="5"
+        placeholder="Paste suspicious text, highlight text on any page and right-click, or click Use Tab URL..."
+      ></textarea>
+
+      <div class="meta-row">
+        <span id="validationHint" class="hint">Minimum 20 characters</span>
+        <span id="charCounter" class="counter">0 / 8000</span>
+      </div>
+
+      <button id="analyzeBtn" type="button" class="btn-primary" disabled>
+        Analyze Content
+      </button>
+
+      <div id="statusBox" class="alert hidden"></div>
+
+      <section id="reportSection" class="report hidden">
+        <div class="report-head">
+          <span id="riskBadge" class="badge"></span>
+          <span id="modeBadge" class="pill"></span>
+        </div>
+        <p id="riskSubtitle" class="hint"></p>
+        <h2 class="section-title">Summary</h2>
+        <p id="summaryText" class="body-text"></p>
+
+        <h2 id="evidenceTitle" class="section-title">Grounded Evidence</h2>
+        <div id="evidenceList" class="stack"></div>
+
+        <div id="urlSignalsBlock" class="hidden">
+          <h2 class="section-title">URL Technical Signals</h2>
+          <div id="urlSignalsList" class="stack"></div>
+        </div>
+
+        <h2 class="section-title">Unknowns</h2>
+        <ul id="unknownsList" class="bullet-list"></ul>
+
+        <h2 class="section-title">Recommended Actions</h2>
+        <ul id="actionsList" class="bullet-list"></ul>
+      </section>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
