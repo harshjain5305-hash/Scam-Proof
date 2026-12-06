@@ -87,16 +87,8 @@ export function ExtensionDownloadSection() {
               folder.
             </li>
             <li>
-              Pin <strong>ScamProof</strong> from the puzzle-piece icon in Chrome&apos;s toolbar. It
-              connects to{' '}
-              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] border border-slate-200">
-                https://scam-proof.vercel.app
-              </code>{' '}
-              automatically (for local dev, click <strong>API URL</strong> in the popup and enter{' '}
-              <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px] border border-slate-200">
-                http://localhost:5173
-              </code>
-              ).
+              Pin <strong>ScamProof</strong> from the puzzle-piece icon in Chrome&apos;s toolbar and
+              you&apos;re ready to investigate any selected text or active tab URL.
             </li>
           </ol>
         </div>
@@ -315,12 +307,8 @@ export function PrivacyPolicyPage({ onBack }: { onBack: () => void }) {
             5. Chrome Extension Data Handling
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
-            If you install the optional ScamProof Chrome Extension, it stores only your configured
-            API base URL in{' '}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">
-              chrome.storage.local
-            </code>{' '}
-            and temporarily holds right-clicked highlighted text in{' '}
+            If you install the optional ScamProof Chrome Extension, it temporarily holds
+            right-clicked highlighted text in{' '}
             <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">
               chrome.storage.session
             </code>{' '}

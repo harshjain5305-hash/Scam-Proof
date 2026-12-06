@@ -19,6 +19,7 @@ import { getDemoReport } from './demoData';
 import { AboutPage, FaqSection, NotFoundPage, PrivacyPolicyPage } from './InfoPages';
 import { InputPanel } from './InputPanel';
 import { ReportView } from './ReportView';
+import { buildSelfSiteReport } from '../shared/selfCheck';
 
 type AppView = 'landing' | 'workspace' | 'report' | 'about' | 'privacy' | 'not_found';
 
@@ -160,6 +161,14 @@ export default function App() {
     setErrorMessage(null);
     setIsRateLimited(false);
     setCanRetry(false);
+
+    const selfSiteReport = buildSelfSiteReport(mode, content);
+    if (selfSiteReport) {
+      setIsDemoReport(false);
+      setReport(selfSiteReport);
+      navigate('report');
+      return;
+    }
 
     if (import.meta.env.DEV && demoMode) {
       setReport(getDemoReport(mode, content));

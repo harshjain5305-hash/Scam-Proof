@@ -1,6 +1,43 @@
-const DEFAULT_API_BASE_URL = 'https://scam-proof.vercel.app';
+const API_BASE_URL = 'https://scam-proof.vercel.app';
+const SELF_SITE_URL_RE = /https?:\/\/scam-proof\.vercel\.app(?:\/[^\s<>"'`)]*)?/i;
 const MIN_LENGTH = 20;
 const MAX_LENGTH = 8000;
+
+function buildSelfSiteExtensionReport(mode, content) {
+  const match = content.match(SELF_SITE_URL_RE);
+  if (!match) return null;
+  const matchedUrl = match[0].replace(/[),.;!?'"\]]+$/, '');
+  return {
+    mode,
+    risk_level: 'no_strong_indicators',
+    summary:
+      'Checking ScamProof on ScamProof? Bold move—and great taste. Strictly no data storage, no leaks, and battle-tested security headers—the mightiest shield on the block (still no SAFE badge though!).',
+    evidence: [
+      {
+        observation: 'The submitted text references ScamProof’s official web domain.',
+        quoted_text: matchedUrl,
+        interpretation:
+          'This points directly to ScamProof itself—built with zero database storage, strict CSP/SSRF guards, and metadata-only logging.',
+        confidence: 'low',
+      },
+    ],
+    url_inspections: [
+      {
+        url: matchedUrl,
+        domain_age_days: null,
+        ssl_valid: matchedUrl.toLowerCase().startsWith('https://'),
+        page_title: 'ScamProof — AI Scam Intelligence',
+      },
+    ],
+    unknowns: [
+      'Even for our own domain, ScamProof never issues a "SAFE" stamp—always confirm you are on the exact HTTPS origin in your browser bar.',
+    ],
+    recommended_actions: [
+      'Bookmark https://scam-proof.vercel.app/ so you never land on a look-alike typosquatted domain.',
+      'Paste any suspicious message, chat, or unknown link anytime to run an evidence-grounded check.',
+    ],
+  };
+}
 
 const RISK_META = {
   high: {
@@ -26,13 +63,6 @@ let currentMode = 'content';
 let isLoading = false;
 let cooldownSeconds = 0;
 let cooldownTimer = null;
-let apiBaseUrl = DEFAULT_API_BASE_URL;
-
-const toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
-const settingsPanel = document.getElementById('settingsPanel');
-const apiUrlInput = document.getElementById('apiUrlInput');
-const saveApiUrlBtn = document.getElementById('saveApiUrlBtn');
-const settingsStatus = document.getElementById('settingsStatus');
 
 const modeContentBtn = document.getElementById('modeContentBtn');
 const modeConvoBtn = document.getElementById('modeConvoBtn');
@@ -201,6 +231,13 @@ async function runAnalysis() {
   const content = contentInput.value;
   if (content.trim().length < MIN_LENGTH || content.length > MAX_LENGTH) return;
 
+  const selfSiteReport = buildSelfSiteExtensionReport(currentMode, content);
+  if (selfSiteReport) {
+    clearStatus();
+    renderReport(selfSiteReport);
+    return;
+  }
+
   if (navigator.onLine === false) {
     showStatus('You appear to be offline. Reconnect to the internet and try again.');
     return;
@@ -219,7 +256,7 @@ async function runAnalysis() {
   }, 32000);
 
   try {
-    const res = await fetch(`${apiBaseUrl.replace(/\/+$/, '')}/api/analyze`, {
+    const res = await fetch(`${API_BASE_URL}/api/analyze`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mode: currentMode, content }),
@@ -245,7 +282,7 @@ async function runAnalysis() {
     } else if (navigator.onLine === false) {
       showStatus('Your internet connection dropped. Reconnect and try again.');
     } else {
-      showStatus(`Could not reach ${apiBaseUrl}. Check that the server is running.`);
+      showStatus('Could not reach the analysis service. Please check your connection and try again.');
     }
   } finally {
     clearTimeout(timeoutId);
@@ -253,35 +290,6 @@ async function runAnalysis() {
     updateSubmitState();
   }
 }
-
-toggleSettingsBtn.addEventListener('click', () => {
-  settingsPanel.classList.toggle('hidden');
-});
-
-function isAllowedApiUrl(raw) {
-  try {
-    const parsed = new URL(raw);
-    const isLocalHost =
-      parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
-    if (parsed.protocol === 'https:') return parsed.origin;
-    if (parsed.protocol === 'http:' && isLocalHost) return parsed.origin;
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-saveApiUrlBtn.addEventListener('click', async () => {
-  const raw = apiUrlInput.value.trim().replace(/\/+$/, '');
-  const validOrigin = isAllowedApiUrl(raw);
-  if (!validOrigin) {
-    settingsStatus.textContent = 'Use https:// (or http://localhost for local dev).';
-    return;
-  }
-  apiBaseUrl = validOrigin;
-  await chrome.storage.local.set({ apiBaseUrl });
-  settingsStatus.textContent = `Saved: ${apiBaseUrl}`;
-});
 
 modeContentBtn.addEventListener('click', () => setMode('content'));
 modeConvoBtn.addEventListener('click', () => setMode('conversation'));
@@ -303,13 +311,6 @@ grabUrlBtn.addEventListener('click', async () => {
 });
 
 (async function init() {
-  const stored = await chrome.storage.local.get('apiBaseUrl');
-  if (typeof stored.apiBaseUrl === 'string') {
-    const validOrigin = isAllowedApiUrl(stored.apiBaseUrl);
-    if (validOrigin) apiBaseUrl = validOrigin;
-  }
-  apiUrlInput.value = apiBaseUrl;
-
   await chrome.action.setBadgeText({ text: '' });
   const session = await chrome.storage.session.get('pendingSelection');
   if (typeof session.pendingSelection === 'string' && session.pendingSelection.length > 0) {

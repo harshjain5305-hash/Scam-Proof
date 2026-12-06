@@ -27,7 +27,8 @@ ScamProof is an evidence-grounded scam and social-engineering investigation web 
   - Confidence filter pills (`All`, `High`, `Medium`, `Low`), one-click quote/report copy, interactive safety action checklist with completion relief animation, and curated static official reporting portals (`cybercrime.gov.in`, `sancharsaathi.gov.in`, `sachet.rbi.org.in`, `consumer.ftc.gov/scams`).
 - **Pages, Multilingual Support & UX Resilience:**
   - Supports **English, Hindi, Marathi, and Hinglish** (keeps quoted evidence in original script).
-  - Includes **About & Extension**, **Privacy Policy**, collapsible **FAQ**, and a styled **404 Not Found** page (`vercel.json` SPA rewrites).
+  - Includes **About & Extension**, **Privacy Policy**, collapsible **FAQ**, occasional random one-liner workspace tips, and a styled **404 Not Found** page (`vercel.json` SPA rewrites).
+  - Includes a self-site check (`shared/selfCheck.ts`) when `https://scam-proof.vercel.app/*` is submitted (saves Gemini quota and works offline).
   - Explicit **offline detection**, `10s` slow-connection notice with **Cancel**, `32s` client timeout, and one-click **Retry** on transient failures.
 
 ---
@@ -60,20 +61,21 @@ ScamProof is an evidence-grounded scam and social-engineering investigation web 
 │   ├── prompts.ts          # System prompt + delimited user prompt builder
 │   └── urlInspector.ts     # SSRF-guarded RDAP, TLS, and bounded HTML title/meta inspector
 ├── shared/
-│   └── schema.ts           # Shared Zod schemas, sanitization, and constants
+│   ├── schema.ts           # Shared Zod schemas, sanitization, and constants
+│   └── selfCheck.ts        # Self-site check helper for https://scam-proof.vercel.app/*
 ├── src/
 │   ├── App.tsx             # SPA views, pathname/404 sync, offline/slow-network handling
-│   ├── InputPanel.tsx      # Mode switch, samples, dev-only Demo Mode, validation, alerts
+│   ├── InputPanel.tsx      # Mode switch, samples, dev-only Demo Mode, tips, validation, alerts
 │   ├── ReportView.tsx      # Tabbed report, filters, timeline, checklist, URL signals, guides
 │   ├── InfoPages.tsx       # About & Extension download/guide, Privacy Policy, FAQ, 404 page
 │   ├── advisories.ts       # Curated official reporting portals
 │   ├── demoData.ts         # Local dev-only offline demo scenarios
 │   └── api.ts              # Client fetch wrapper with offline detection & 32s timeout
-├── extension/              # Manifest V3 Chrome Extension source
+├── extension/              # Manifest V3 Chrome Extension source + PNG icons
 ├── public/                 # Static assets (favicon.svg + packed scamproof-extension.zip)
 ├── scripts/
 │   └── pack-extension.mjs  # Pure-Node zip packager run automatically on dev & prebuild
-├── tests/                  # Vitest suite (48+ unit, API, security, URL, demo, client tests)
+├── tests/                  # Vitest suite (52 unit, API, security, URL, demo, self-check, client tests)
 ├── index.html
 ├── vercel.json
 └── vite.config.ts          # Includes dev-only API bridge for npm run dev
@@ -114,8 +116,7 @@ Users can download the extension directly from [https://scam-proof.vercel.app/ab
 1. Download and unzip `scamproof-extension.zip` (or use the repo's `extension/` directory).
 2. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
 3. Click **Load unpacked** and select the extracted `scamproof-extension` folder.
-4. Right-click selected text on any page and choose **Investigate with ScamProof**, or open the popup and click **Use Tab URL**.
-   - Pre-configured to call `https://scam-proof.vercel.app` out of the box (click **API URL** in the popup to switch to `http://localhost:5173` for local dev).
+4. Right-click selected text on any page and choose **Investigate with ScamProof**, or open the popup and click **Use Tab URL** (requests are sent directly to the ScamProof production API).
 5. To remove (unload) it anytime, open `chrome://extensions` and click **Remove** on the ScamProof card.
 
 ---

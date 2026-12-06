@@ -92,6 +92,10 @@ vercel.json, package.json (single package)
   - Signals: RDAP domain age, TLS/SSL certificate status, and bounded HTML `<title>` / `<meta name="description">` (max 64 KB, no script execution).
   - Displayed in a separate "URL Technical Signals" panel with non-clickable URLs.
 
+## Plus Feature: Chrome Extension & Informational Pages
+- Manifest V3 Chrome Extension (`extension/`, packaged to `/scamproof-extension.zip`) locked to `https://scam-proof.vercel.app` with context-menu & active-tab URL support.
+- About & Extension Download/Guide, Privacy Policy, collapsible FAQ, 404 Not Found page, and self-site check (`shared/selfCheck.ts`).
+
 ## Privacy and Security
 - GEMINI_API_KEY server-side only, never prefixed VITE_; check the built bundle after deploy.
 - No storage. Never log submitted content, prompts or model output; log metadata only.

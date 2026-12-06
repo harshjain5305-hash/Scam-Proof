@@ -14,6 +14,7 @@ import {
 } from '../lib/checks.js';
 import { analyzeWithGemini, type AnalyzeOptions } from '../lib/gemini.js';
 import { inspectUrlsFromText } from '../lib/urlInspector.js';
+import { buildSelfSiteReport } from '../shared/selfCheck.js';
 
 export const GEMINI_FREE_TIER_RPM = 15;
 export const PER_IP_HOURLY_LIMIT = 60;
@@ -334,6 +335,13 @@ export function createAnalyzeHandler(deps: HandlerDependencies = {}) {
         'rate_limited',
         'Repeated identical submission detected. Please wait 30s before re-submitting the same text.',
       );
+      return;
+    }
+
+    const selfSiteReport = buildSelfSiteReport(mode, content);
+    if (selfSiteReport) {
+      finishLog(200, undefined, { selfSiteCheck: true });
+      res.status(200).json(selfSiteReport);
       return;
     }
 

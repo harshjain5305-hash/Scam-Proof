@@ -1,9 +1,10 @@
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import {
   AlertCircle,
   FileText,
   FlaskConical,
   Info,
+  Lightbulb,
   Loader2,
   MessageSquareText,
   RefreshCw,
@@ -18,7 +19,19 @@ import {
   MIN_CONTENT_LENGTH,
   type InvestigationMode,
 } from '../shared/schema';
+import { matchSelfSiteUrl } from '../shared/selfCheck';
 import { SAMPLE_CASES, type SampleCase } from './demoData';
+
+const WORKSPACE_TIPS: string[] = [
+  'Try pasting https://scam-proof.vercel.app/ in the box to see ScamProof inspect itself.',
+  'Legitimate banks never ask you to read back an OTP or install screen-sharing apps like AnyDesk.',
+  'Prepaid "VIP task" chats often pay a small reward first to earn trust before asking for deposits.',
+  'Use Conversation mode for WhatsApp or Telegram chats so ScamProof can map escalation stages.',
+  'Always remove passwords, PINs, and government ID numbers before pasting any message.',
+  'Check the Unknowns section—no red flags in text never guarantees a sender is real.',
+  'A domain registered less than 30 days ago in URL Signals is a strong warning sign.',
+  'Highlight suspicious text on any site and right-click "Investigate with ScamProof" with our Chrome Extension.',
+];
 
 export interface InputPanelProps {
   mode: InvestigationMode;
@@ -60,12 +73,31 @@ export function InputPanel({
   onClearError,
 }: InputPanelProps) {
   const textareaId = useId();
+  const [tipIndex, setTipIndex] = useState<number | null>(() =>
+    Math.random() < 0.75 ? Math.floor(Math.random() * WORKSPACE_TIPS.length) : null,
+  );
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTipIndex((prev) => {
+        if (prev === null && Math.random() < 0.5) {
+          return Math.floor(Math.random() * WORKSPACE_TIPS.length);
+        }
+        if (prev !== null) {
+          return (prev + 1 + Math.floor(Math.random() * (WORKSPACE_TIPS.length - 1))) % WORKSPACE_TIPS.length;
+        }
+        return null;
+      });
+    }, 25_000);
+    return () => clearInterval(interval);
+  }, []);
   const trimmedLength = content.trim().length;
   const charCount = content.length;
   const isOverLimit = charCount > MAX_CONTENT_LENGTH;
   const isTooShort = trimmedLength > 0 && trimmedLength < MIN_CONTENT_LENGTH;
   const isCoolingDown = !demoMode && cooldownSeconds > 0;
-  const blockedOffline = !demoMode && !isOnline;
+  const isSelfSiteCheck = Boolean(matchSelfSiteUrl(content));
+  const blockedOffline = !demoMode && !isOnline && !isSelfSiteCheck;
   const canSubmit =
     !isLoading &&
     !isCoolingDown &&
@@ -88,6 +120,24 @@ export function InputPanel({
 
   return (
     <div className="space-y-5">
+      {tipIndex !== null && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-600 shadow-xs">
+          <div className="flex min-w-0 items-center gap-2">
+            <Lightbulb className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+            <span className="leading-snug font-medium text-slate-700">
+              {WORKSPACE_TIPS[tipIndex]}
+            </span>
+          </div>
+          <button
+            type="button"
+            aria-label="Dismiss tip"
+            onClick={() => setTipIndex(null)}
+            className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
       <form
         onSubmit={handleFormSubmit}
         className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7"

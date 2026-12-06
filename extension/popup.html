@@ -9,30 +9,13 @@
   <body>
     <header class="header">
       <div class="brand">
-        <div class="logo">SP</div>
+        <img src="icons/icon48.png" alt="ScamProof logo" class="logo-img" />
         <div>
           <div class="title">ScamProof</div>
           <div class="subtitle">AI Scam Intelligence</div>
         </div>
       </div>
-      <button id="toggleSettingsBtn" type="button" class="btn-ghost" title="API Settings">
-        API URL
-      </button>
     </header>
-
-    <section id="settingsPanel" class="settings hidden">
-      <label for="apiUrlInput" class="label">ScamProof API Base URL</label>
-      <div class="settings-row">
-        <input
-          id="apiUrlInput"
-          type="url"
-          placeholder="https://scam-proof.vercel.app"
-          class="input"
-        />
-        <button id="saveApiUrlBtn" type="button" class="btn-secondary">Save</button>
-      </div>
-      <p id="settingsStatus" class="hint"></p>
-    </section>
 
     <main class="main">
       <div class="mode-row">
