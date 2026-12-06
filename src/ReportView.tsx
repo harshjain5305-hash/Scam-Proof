@@ -565,6 +565,10 @@ export function ReportView({
             Domain registration age (RDAP), TLS/SSL status, and page title/meta fetched safely on
             the server. Submitted URLs are never rendered as clickable links.
           </p>
+          <p className="mt-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-medium text-slate-600">
+            Note: A valid HTTPS/SSL certificate or older domain age does not prove a website is
+            legitimate—phishing sites often use free SSL certificates and compromised domains.
+          </p>
 
           <div className="mt-4 space-y-3">
             {urlInspections.map((item, idx) => {

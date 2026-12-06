@@ -371,10 +371,12 @@ export default function App() {
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                <h3 className="text-sm font-semibold text-slate-900">No Storage, Plain Text</h3>
+                <h3 className="text-sm font-semibold text-slate-900">
+                  No Storage • Third-Party AI Notice
+                </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                  Nothing is stored in a database, submitted URLs are never made clickable, and
-                  English, Hindi, Marathi, and Hinglish are supported.
+                  ScamProof stores nothing in a database, though live text is processed by
+                  Google&apos;s Gemini API (avoid pasting passwords/IDs). URLs stay non-clickable.
                 </p>
               </div>
             </section>
@@ -494,7 +496,9 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white py-4">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:px-6">
-          <span>ScamProof — Evidence-grounded scam intelligence • No data stored</span>
+          <span>
+            ScamProof — No database storage • Live text is processed via Google Gemini API
+          </span>
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
